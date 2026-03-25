@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Time Analysis — Sreeni Labs</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;margin:0;background:#f4f6fb;color:#1f2937}
+.wrap{max-width:720px;margin:auto;padding:20px}
+.card{background:#fff;border-radius:14px;padding:20px;margin-bottom:16px;box-shadow:0 4px 14px rgba(0,0,0,.07)}
+h1{margin:0 0 4px;font-size:22px}
+h2{margin:0 0 14px;font-size:17px;color:#1f2937}
+.sub{color:#6b7280;font-size:13px;margin:0 0 16px}
+.date{font-size:12px;color:#9ca3af;margin-top:4px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;padding:8px 10px;background:#f8fafc;color:#6b7280;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;border-bottom:2px solid #e5e7eb}
+td{padding:10px;border-bottom:1px solid #f3f4f6;vertical-align:top}
+tr:last-child td{border-bottom:none}
+.pct{font-weight:700;color:#2563eb}
+.bar{height:8px;background:#e5e7eb;border-radius:4px;margin-top:4px}
+.bar-fill{height:8px;border-radius:4px;background:#2563eb}
+.bar-fill.red{background:#dc2626}
+.bar-fill.amber{background:#f59e0b}
+.bar-fill.green{background:#16a34a}
+.tag{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600;margin-right:4px}
+.tag.red{background:#fee2e2;color:#dc2626}
+.tag.amber{background:#fef3c7;color:#b45309}
+.tag.green{background:#dcfce7;color:#16a34a}
+.tag.blue{background:#dbeafe;color:#2563eb}
+.issue{background:#fff7ed;border-left:4px solid #f59e0b;border-radius:0 10px 10px 0;padding:12px 14px;margin-bottom:10px;font-size:14px}
+.issue strong{display:block;margin-bottom:2px;color:#92400e}
+.auto{background:#f0fdf4;border-left:4px solid #16a34a;border-radius:0 10px 10px 0;padding:12px 14px;margin-bottom:10px;font-size:14px}
+.auto strong{display:block;margin-bottom:2px;color:#14532d}
+.auto .roi{font-size:12px;color:#16a34a;font-weight:600;margin-top:4px}
+.num{font-size:32px;font-weight:800;color:#2563eb}
+.num-label{font-size:12px;color:#6b7280;margin-top:2px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:4px}
+.stat{text-align:center;padding:14px 8px;background:#f8fafc;border-radius:10py}
+a.cta{display:block;text-align:center;background:#2563eb;color:#fff;padding:14px;border-radius:10px;text-decoration:none;font-weight:600;font-size:15px;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="card">
+  <h1>Time Analysis — Sreeni Labs</h1>
+  <p class="sub">Mar 9 – Mar 25, 2026 · 13 working days · 108 hours logged</p>
+  <div class="grid">
+    <div class="stat"><div class="num">108</div><div class="num-label">Hours logged</div></div>
+    <div class="stat"><div class="num">13</div><div class="num-label">Days tracked</div></div>
+    <div class="stat"><div class="num" style="color:#dc2626">18%</div><div class="num-label">Lost to website</div></div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Where your time went</h2>
+  <table>
+    <thead><tr><th>Category</th><th>Hours</th><th>%</th><th></th></tr></thead>
+    <tbody>
+      <tr>
+        <td>Compound work<br><span style="font-size:12px;color:#6b7280">Costing, literature, COA/ROS, MR reviews</span></td>
+        <td><strong>25</strong></td><td class="pct">23%</td>
+        <td><div class="bar"><div class="bar-fill amber" style="width:100%"></div></div></td>
+      </tr>
+      <tr>
+        <td>Chemist discussions<br><span style="font-size:12px;color:#6b7280">Daily lab management</span></td>
+        <td><strong>21</strong></td><td class="pct">19%</td>
+        <td><div class="bar"><div class="bar-fill green" style="width:84%"></div></div></td>
+      </tr>
+      <tr>
+        <td><strong style="color:#dc2626">Website &amp; product list</strong><br><span style="font-size:12px;color:#dc2626">HTML editing, PPTs, product updates</span></td>
+        <td><strong>19</strong></td><td class="pct" style="color:#dc2626">18%</td>
+        <td><div class="bar"><div class="bar-fill red" style="width:76%"></div></div></td>
+      </tr>
+      <tr>
+        <td>Plant &amp; operations<br><span style="font-size:12px;color:#6b7280">Visits, dispatch, materials</span></td>
+        <td><strong>13</strong></td><td class="pct">12%</td>
+        <td><div class="bar"><div class="bar-fill" style="width:52%"></div></div></td>
+      </tr>
+      <tr>
+        <td>Travel<br><span style="font-size:12px;color:#6b7280">Commute, plant visits, Bangalore</span></td>
+        <td><strong>12</strong></td><td class="pct">11%</td>
+        <td><div class="bar"><div class="bar-fill" style="width:48%;background:#9ca3af"></div></div></td>
+      </tr>
+      <tr>
+        <td>Tech &amp; admin<br><span style="font-size:12px;color:#6b7280">Email automation, database, tools</span></td>
+        <td><strong>7</strong></td><td class="pct">6.5%</td>
+        <td><div class="bar"><div class="bar-fill" style="width:28%"></div></div></td>
+      </tr>
+      <tr>
+        <td>External meetings<br><span style="font-size:12px;color:#6b7280">Aurigene, customers, partners</span></td>
+        <td><strong>6</strong></td><td class="pct">5.6%</td>
+        <td><div class="bar"><div class="bar-fill green" style="width:24%"></div></div></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="card">
+  <h2>Key issues</h2>
+
+  <div class="issue">
+    <strong>🚨 Website work is eating your afternoons</strong>
+    Mar 11–17: nearly every afternoon was website, HTML, product list, PPT — ~15 hrs in one week. You're the only person who understands the chemistry well enough to price compounds and manage chemists. None of that happened while you were editing HTML.
+  </div>
+
+  <div class="issue">
+    <strong>⚠️ Compound costing is a daily drain</strong>
+    Costing reviews, literature checks, and COA/ROS documents appear on almost every day. The loop is always: compound raised → literature → costing → documents. It's largely templatable.
+  </div>
+
+  <div class="issue">
+    <strong>⚠️ Travel is unplanned and cuts days in half</strong>
+    Plant visits and the Bangalore trip eat entire days with nothing else possible. Clustering plant visits and batching external trips would recover 2–3 hrs per occurrence.
+  </div>
+
+  <div class="issue">
+    <strong>⚠️ External meetings are too low at 5.6%</strong>
+    For a company at Sreeni Labs' stage, BD conversations and customer relationships should be a bigger slice. The website time is crowding this out.
+  </div>
+</div>
+
+<div class="card">
+  <h2>Automations to build through Claude</h2>
+
+  <div class="auto">
+    <strong>1. Compound costing assistant</strong>
+    Describe a compound (name / CAS / route / batch size) → Claude pulls pricing, does literature scan, drafts costing sheet. Currently ~2 hrs per compound. Could be 10 minutes.
+    <div class="roi">⏱ Est. saving: 6–8 hrs/week</div>
+  </div>
+
+  <div class="auto">
+    <strong>2. Website / product list updater</strong>
+    Write plain-language update ("add X, update purity on Y, remove Z") → Claude rewrites the relevant section and deploys to Netlify. 5 min instead of 3 hrs.
+    <div class="roi">⏱ Est. saving: 4–6 hrs/week</div>
+  </div>
+
+  <div class="auto">
+    <strong>3. COA / ROS document generator</strong>
+    Provide compound name, batch number, test results → Claude fills standard template and produces formatted doc. You're doing this manually multiple times a week.
+    <div class="roi">⏱ Est. saving: 2–3 hrs/week</div>
+  </div>
+
+  <div class="auto">
+    <strong>4. Quote email drafter</strong>
+    Customer inquiry → Claude reads it, finds compound in product list, pulls costing, drafts professional reply. You review and send.
+    <div class="roi">⏱ Est. saving: 1–2 hrs/week</div>
+  </div>
+
+  <div class="auto">
+    <strong>5. Morning briefing (already scheduled)</strong>
+    Daily 8am task pulling pending chemist items, outstanding quotes, and flags for the day. Shows up in Claude Desktop before you leave.
+    <div class="roi">⏱ Saves prep time + reduces things slipping through</div>
+  </div>
+
+  <div class="auto">
+    <strong>6. Plant visit prep doc</strong>
+    Before every plant trip, Claude auto-generates a checklist of open items from recent logs — pending dispatches, materials, compliance flags — so you arrive prepared.
+    <div class="roi">⏱ Saves 30 min prep + avoids missed items</div>
+  </div>
+
+  <a class="cta" href="https://sreeni-worklog.netlify.app">Open Work Log →</a>
+</div>
+
+<p style="text-align:center;font-size:12px;color:#9ca3af;padding-bottom:20px">Generated Mar 25, 2026 · Sreeni Labs internal</p>
+</div>
+</body>
+</html>
