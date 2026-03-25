@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Work Log — Sreeni Labs</title>
+<link rel="manifest" href="data:application/manifest+json,{&quot;name&quot;:&quot;Work Log — Sreeni Labs&quot;,&quot;short_name&quot;:&quot;Work Log&quot;,&quot;start_url&quot;:&quot;.&quot;,&quot;display&quot;:&quot;standalone&quot;,&quot;background_color&quot;:&quot;%23f4f6fb&quot;,&quot;theme_color&quot;:&quot;%232563eb&quot;,&quot;icons&quot;:[{&quot;src&quot;:&quot;https://cdn-icons-png.flaticon.com/512/1828/1828911.png&quot;,&quot;sizes&quot;:&quot;512x512&quot;,&quot;type&quot;:&quot;image/png&quot;}]}">
+<meta name="theme-color" content="#2563eb">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Work Log">
+<style>
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;margin:0;background:#f4f6fb}
+.wrap{max-width:1100px;margin:auto;padding:20px}
+.card{background:#fff;border-radius:12px;padding:18px;margin-bottom:16px;box-shadow:0 4px 14px rgba(0,0,0,.08)}
+h1{margin-top:0;margin-bottom:4px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+textarea{width:100%;min-height:110px;margin-top:10px;padding:10px;border-radius:8px;border:1px solid #ccc;font-size:14px;resize:vertical}
+input[type=text],input[type=password]{width:100%;padding:9px 12px;border-radius:8px;border:1px solid #ccc;font-size:14px;margin-top:6px}
+button{padding:10px 14px;border:none;border-radius:8px;background:#2563eb;color:white;cursor:pointer;font-size:14px}
+button:hover{opacity:.9}
+button.secondary{background:#6b7280}
+button.danger{background:#dc2626}
+button.green{background:#16a34a}
+button.small{padding:6px 10px;font-size:13px}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:14px}
+.summary{white-space:pre-wrap;background:#f8fafc;border-radius:10px;padding:12px;border:1px solid #e2e8f0;font-size:14px}
+.sync-bar{display:flex;align-items:center;gap:10px;margin-top:12px;padding:10px 14px;border-radius:8px;font-size:14px}
+.sync-bar.disconnected{background:#fef3c7;border:1px solid #fcd34d}
+.sync-bar.connected{background:#dcfce7;border:1px solid #86efac}
+.sync-bar.syncing{background:#dbeafe;border:1px solid #93c5fd}
+.sync-bar.error{background:#fee2e2;border:1px solid #fca5a5}
+.date-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;background:#f8fafc;border-radius:12px;padding:10px 14px;border:1px solid #e5e7eb}
+.date-nav .nav-arrow{padding:4px 12px;font-size:15px;border-radius:8px;flex-shrink:0;background:#e5e7eb;color:#374151;line-height:1.4}
+@media(max-width:600px){.date-nav .nav-arrow{width:36px;height:36px;border-radius:50%;padding:0;font-size:16px;display:flex;align-items:center;justify-content:center}}
+.date-nav .nav-arrow:hover{background:#d1d5db}
+.date-nav .date-center{flex:1;text-align:center;min-width:0}
+.date-nav .date-display{font-size:17px;font-weight:700;color:#1f2937}
+.date-nav .date-sub{font-size:12px;color:#6b7280;margin-top:1px}
+.date-nav .today-tag{background:#2563eb;color:#fff;font-size:11px;padding:2px 8px;border-radius:10px;margin-left:4px}
+.today-btn{padding:6px 14px;font-size:13px;border-radius:20px;flex-shrink:0}
+.dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.dot.green{background:#16a34a}
+.dot.orange{background:#f59e0b}
+.dot.blue{background:#2563eb}
+.dot.red{background:#dc2626}
+.sync-label{flex:1}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+@media(max-width:600px){.btn-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.btn-row button{font-size:13px;padding:9px 8px;text-align:center}}
+#status{font-size:13px;color:#6b7280;margin-top:8px}
+.slot-label{font-weight:bold;font-size:15px}
+.slot-actions{display:flex;gap:6px;margin-top:6px}
+/* Token setup modal */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:100;align-items:center;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal{background:#fff;border-radius:14px;padding:24px;max-width:440px;width:90%;box-shadow:0 8px 32px rgba(0,0,0,.18)}
+.modal h3{margin-top:0}
+.modal p{font-size:14px;color:#374151;line-height:1.5}
+.modal label{font-size:13px;font-weight:bold;color:#374151}
+.modal-actions{display:flex;gap:8px;margin-top:16px;justify-content:flex-end}
+@media(max-width:900px){.grid,.slots{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.grid,.slots{grid-template-columns:1fr}}
+</style>
+</head>
+
+<body>
+<div class="wrap">
+
+<!-- Header card -->
+<div class="card">
+  <h1>Work Log — Sreeni Labs</h1>
+  <p style="margin:0 0 10px;color:#6b7280;font-size:14px">Hourly logger. Data saves locally and syncs to GitHub.</p>
+  <div class="btn-row">
+    <button onclick="saveAll()">💾 Save All</button>
+    <button class="secondary" onclick="generateSummary()">📋 Generate Summary</button>
+    <button class="secondary" onclick="exportCSV()">Export CSV</button>
+    <button class="secondary" onclick="exportJSON()">Export JSON</button>
+    <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(event)">
+  </div>
+  <div style="margin-top:6px;text-align:right">
+    <button class="secondary small" style="background:none;color:#9ca3af;font-size:12px;padding:4px 8px;border:1px solid #e5e7eb" onclick="triggerImport()">⚠️ Import JSON (overwrites)</button>
+  </div>
+  <div class="date-nav">
+    <button class="nav-arrow" onclick="changeDate(-1)">←</button>
+    <div class="date-center">
+      <div class="date-display" id="dateDisplay"></div>
+      <div class="date-sub" id="dateSub"></div>
+    </div>
+    <button class="nav-arrow" onclick="changeDate(1)">→</button>
+    <button class="green today-btn" onclick="goToday()">Today</button>
+  </div>
+  <div id="status"></div>
+
+  <!-- Sync status bar -->
+  <div id="syncBar" class="sync-bar disconnected">
+    <div id="syncDot" class="dot orange"></div>
+    <span id="syncLabel" class="sync-label">GitHub sync not set up — click Setup Sync</span>
+    <button id="syncBtn" onclick="openTokenModal()">Setup Sync</button>
+    <button id="disconnectBtn" class="danger small" onclick="disconnectSync()" style="display:none">Disconnect</button>
+  </div>
+</div>
+
+<!-- Stats bar -->
+<div class="card grid">
+  <div><b>Current time</b><div id="time"></div></div>
+  <div><b>Working window</b><div>09:00 – 18:00</div></div>
+  <div><b>Today completed</b><div id="completed"></div></div>
+</div>
+
+<!-- Slots -->
+<div id="slots" class="slots"></div>
+
+<!-- Summary -->
+<div class="card">
+  <h2 style="margin-top:0" id="summaryTitle">Today's Summary</h2>
+  <div id="summary" class="summary">Click "Generate Summary" to see today's log.</div>
+</div>
+
+</div>
+
+<!-- Token setup modal -->
+<div id="tokenModal" class="modal-overlay">
+  <div class="modal">
+    <h3>Setup GitHub Sync</h3>
+    <p>Your work log will sync to a private GitHub Gist — works on all devices, no file picker needed.</p>
+    <label>GitHub Personal Access Token</label>
+    <input type="password" id="tokenInput" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" autocomplete="off">
+    <p style="font-size:12px;color:#6b7280;margin-top:6px">Token only ever leaves your device to reach GitHub's API. Never stored on Netlify.</p>
+    <div class="modal-actions">
+      <button class="secondary" onclick="closeTokenModal()">Cancel</button>
+      <button onclick="saveToken()">Connect</button>
+    </div>
+  </div>
+</div>
+
+<script>
+
+// ─── Config ─────────────────────────────────────────────────────────────────
+const STORAGE_KEY  = 'shareable_hourly_log_v1'
+const TOKEN_KEY    = 'gh_sync_token'
+const GIST_ID      = 'c5edd0db10f81fd7c20b372739945154'
+const GIST_FILE    = 'work-log-sync.json'
+const START = 9
+const END   = 18
+
+// ─── State ──────────────────────────────────────────────────────────────────
+let logs  = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}')
+let token = localStorage.getItem(TOKEN_KEY) || ''
+let syncOk = false
+let currentDate = null  // set in init()
+
+// ─── Helpers ────────────────────────────────────────────────────────────────
+function today() { return new Date().toISOString().slice(0,10) }
+
+function isToday() { return currentDate === today() }
+
+function formatDateDisplay(dateStr) {
+  const d = new Date(dateStr + 'T12:00:00')
+  const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday']
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
+  return { main: `${months[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`, sub: days[d.getDay()] }
+}
+
+function changeDate(offset) {
+  const d = new Date(currentDate + 'T12:00:00')
+  d.setDate(d.getDate() + offset)
+  currentDate = d.toISOString().slice(0,10)
+  render()
+  updateDateNav()
+}
+
+function goToday() {
+  currentDate = today()
+  render()
+  updateDateNav()
+}
+
+function updateDateNav() {
+  const fmt = formatDateDisplay(currentDate)
+  document.getElementById('dateDisplay').innerHTML = fmt.main + (isToday() ? ' <span class="today-tag">TODAY</span>' : '')
+  document.getElementById('dateSub').textContent = fmt.sub
+  document.getElementById('summaryTitle').textContent = isToday() ? "Today's Summary" : `Summary — ${fmt.main}`
+}
+
+function slots() {
+  let s = []
+  for (let h = START+1; h <= END; h++) s.push({ id: `${h-1}-${h}`, from: h-1, to: h })
+  return s
+}
+
+function setStatus(msg) { document.getElementById('status').textContent = msg }
+
+// ─── GitHub Gist API ─────────────────────────────────────────────────────────
+
+async function gistRead() {
+  if (!token) return null
+  try {
+    const res = await fetch(`https://api.github.com/gists/${GIST_ID}`, {
+      headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/vnd.github+json' }
+    })
+    if (!res.ok) return null
+    const data = await res.json()
+    const content = data.files?.[GIST_FILE]?.content
+    return content ? JSON.parse(content) : null
+  } catch(e) { return null }
+}
+
+async function gistWrite(data) {
+  if (!token) return false
+  try {
+    const res = await fetch(`https://api.github.com/gists/${GIST_ID}`, {
+      method: 'PATCH',
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        'Accept': 'application/vnd.github+json',
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ files: { [GIST_FILE]: { content: JSON.stringify(data, null, 2) } } })
+    })
+    return res.ok
+  } catch(e) { return false }
+}
+
+// ─── Sync logic ──────────────────────────────────────────────────────────────
+
+async function syncFromGist() {
+  setSyncUI('syncing', 'Loading from GitHub…', false)
+  const remote = await gistRead()
+  if (remote === null) {
+    setSyncUI('error', 'Could not read from GitHub — check your token', false)
+    syncOk = false
+    return
+  }
+  // Merge: remote wins per slot
+  for (const date of Object.keys(remote)) {
+    logs[date] = Object.assign({}, logs[date] || {}, remote[date])
+  }
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(logs))
+  syncOk = true
+  setSyncUI('connected', 'Synced with GitHub ✓', true)
+  render()
+  updateDateNav()
+}
+
+async function syncToGist() {
+  if (!syncOk && !token) return
+  setSyncUI('syncing', 'Saving to GitHub…', true)
+  const ok = await gistWrite(logs)
+  if (ok) {
+    setSyncUI('connected', 'Synced with GitHub ✓', true)
+  } else {
+    setSyncUI('error', 'Sync write failed — will retry on next save', true)
+  }
+}
+
+// ─── Token modal ─────────────────────────────────────────────────────────────
+
+function openTokenModal() {
+  document.getElementById('tokenInput').value = token || ''
+  document.getElementById('tokenModal').classList.add('open')
+}
+
+function closeTokenModal() {
+  document.getElementById('tokenModal').classList.remove('open')
+}
+
+async function saveToken() {
+  const t = document.getElementById('tokenInput').value.trim()
+  if (!t) { alert('Please enter your GitHub token'); return }
+  token = t
+  localStorage.setItem(TOKEN_KEY, token)
+  closeTokenModal()
+  await syncFromGist()
+}
+
+function disconnectSync() {
+  if (!confirm('Remove GitHub sync? Your local data stays safe.')) return
+  token = ''
+  syncOk = false
+  localStorage.removeItem(TOKEN_KEY)
+  setSyncUI('disconnected', 'GitHub sync disconnected', false)
+  setStatus('Sync disconnected. Data still saved locally.')
+}
+
+// ─── Sync bar UI ─────────────────────────────────────────────────────────────
+
+function setSyncUI(state, label, showDisconnect) {
+  const bar  = document.getElementById('syncBar')
+  const dot  = document.getElementById('syncDot')
+  const lbl  = document.getElementById('syncLabel')
+  const btn  = document.getElementById('syncBtn')
+  const disc = document.getElementById('disconnectBtn')
+  bar.className = 'sync-bar ' + state
+  lbl.textContent = label
+  dot.className = 'dot ' + (state==='connected'?'green':state==='syncing'?'blue':state==='error'?'red':'orange')
+  btn.style.display  = showDisconnect ? 'none' : 'inline-block'
+  disc.style.display = showDisconnect ? 'inline-block' : 'none'
+}
+
+// ─── Init ────────────────────────────────────────────────────────────────────
+
+async function init() {
+  currentDate = today()
+  render()
+  updateDateNav()
+  if (token) {
+    await syncFromGist()
+  } else {
+    setSyncUI('disconnected', 'GitHub sync not set up — click Setup Sync', false)
+  }
+}
+
+// ─── Core log functions ──────────────────────────────────────────────────────
+
+function saveSlot(id) {
+  if (!logs[currentDate]) logs[currentDate] = {}
+  const text = document.getElementById('slot_' + id).value
+  logs[currentDate][id] = { text, savedAt: new Date().toISOString() }
+  save()
+}
+
+function clearSlot(id) {
+  if (!logs[currentDate]) return
+  delete logs[currentDate][id]
+  save()
+}
+
+function saveAll() {
+  if (!logs[currentDate]) logs[currentDate] = {}
+  slots().forEach(slot => {
+    const text = document.getElementById('slot_' + slot.id).value
+    logs[currentDate][slot.id] = { text, savedAt: new Date().toISOString() }
+  })
+  save()
+}
+
+async function save() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(logs))
+  render()
+  await syncToGist()
+  const syncMsg = syncOk ? ' + GitHub ✓' : ''
+  setStatus('Saved ' + new Date().toLocaleTimeString() + syncMsg)
+}
+
+// ─── Import JSON ─────────────────────────────────────────────────────────────
+
+function triggerImport() {
+  const days = Object.keys(logs).length
+  const msg = days > 0
+    ? `⚠️ Warning: You have ${days} day(s) of existing data.\n\nImporting will overwrite any slots that exist in the file.\n\nMake sure you have a backup (Export JSON) before continuing.\n\nProceed?`
+    : 'Import a JSON backup file. Proceed?'
+  if (!confirm(msg)) return
+  document.getElementById('importFile').click()
+}
+
+async function importJSON(event) {
+  const file = event.target.files[0]
+  if (!file) return
+  try {
+    const text = await file.text()
+    const imported = JSON.parse(text)
+    // Merge imported data (imported wins per slot)
+    for (const date of Object.keys(imported)) {
+      logs[date] = Object.assign({}, logs[date] || {}, imported[date])
+    }
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(logs))
+    render()
+    setStatus(`Imported ${Object.keys(imported).length} days of data`)
+    // Push to Gist if connected
+    if (token) {
+      setSyncUI('syncing', 'Pushing imported data to GitHub…', false)
+      const ok = await gistWrite(logs)
+      if (ok) {
+        syncOk = true
+        setSyncUI('connected', 'Import complete — synced to GitHub ✓', true)
+        setStatus(`Imported ${Object.keys(imported).length} days and pushed to GitHub`)
+      } else {
+        setSyncUI('error', 'Import saved locally but GitHub push failed', true)
+      }
+    }
+  } catch(e) {
+    setStatus('Import failed: ' + e.message)
+  }
+  event.target.value = ''
+}
+
+// ─── Render ──────────────────────────────────────────────────────────────────
+
+function render() {
+  document.getElementById('time').textContent = new Date().toLocaleString()
+  const day = logs[currentDate] || {}
+  let completed = 0
+  let html = ''
+
+  slots().forEach(slot => {
+    const text = day[slot.id]?.text ?? ''
+    if (text.trim()) completed++
+    html += `
+      <div class="card">
+        <div class="slot-label">${slot.from}:00 – ${slot.to}:00</div>
+        <textarea id="slot_${slot.id}" placeholder="What did you work on this hour?">${text}</textarea>
+        <div class="slot-actions">
+          <button onclick="saveSlot('${slot.id}')">Save</button>
+          <button class="secondary" onclick="clearSlot('${slot.id}')">Clear</button>
+        </div>
+      </div>`
+  })
+
+  document.getElementById('slots').innerHTML = html
+  document.getElementById('completed').textContent = completed + ' / 9'
+}
+
+// ─── Summary & Export ────────────────────────────────────────────────────────
+
+function generateSummary() {
+  const day = logs[currentDate] || {}
+  const lines = []
+  slots().forEach(slot => {
+    const t = day[slot.id]?.text || ''
+    if (t.trim()) lines.push(`${slot.from}:00–${slot.to}:00  ${t}`)
+  })
+  document.getElementById('summary').textContent = lines.length
+    ? lines.join('\n\n')
+    : isToday() ? 'No entries logged today yet.' : 'No entries for this date.'
+}
+
+function exportCSV() {
+  const rows = [['Date','From','To','Entry']]
+  Object.entries(logs).sort().forEach(([date,day]) => {
+    Object.entries(day).sort().forEach(([slot,data]) => {
+      const p = slot.split('-')
+      rows.push([date, p[0], p[1], '"' + (data.text||'').replace(/"/g,'""') + '"'])
+    })
+  })
+  download(`hourly-work-log-${today()}.csv`, rows.map(r=>r.join(',')).join('\n'))
+}
+
+function exportJSON() {
+  download(`hourly-work-log-backup-${today()}.json`, JSON.stringify(logs, null, 2))
+}
+
+function download(name, content) {
+  const blob = new Blob([content], {type:'text/plain'})
+  const a = document.createElement('a')
+  a.href = URL.createObjectURL(blob)
+  a.download = name
+  a.click()
+}
+
+// ─── Start ───────────────────────────────────────────────────────────────────
+init()
+setInterval(() => { document.getElementById('time').textContent = new Date().toLocaleString() }, 30000)
+
+</script>
+</body>
+</html>
